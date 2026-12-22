@@ -36,7 +36,9 @@ describe('determination', () => {
 
     const workdayTrace = decision.trace.find((entry) => entry.ruleId === 'US_803_53_WORKDAY');
     expect(workdayTrace?.applies).toBe(false);
-    expect(workdayTrace?.reason).toContain('remedial_action_required = false');
+    expect(workdayTrace?.reason).toBe(
+      'Remedial action required: No. The provisional deadline from this rule was superseded because the confirmed facts support a longer window.',
+    );
   });
 
   it('T-02 lets the 2-day threat rule outrank the 10 and 15 day rules', () => {
@@ -50,7 +52,9 @@ describe('determination', () => {
 
     const fifteen = decision.trace.find((entry) => entry.ruleId === 'EU_87_15DAY');
     expect(fifteen?.applies).toBe(true);
-    expect(fifteen?.reason).toContain('Superseded');
+    expect(fifteen?.reason).toBe(
+      'Outcome: Serious injury. Superseded by an earlier deadline for the same report.',
+    );
   });
 
   it('T-03 reports not reportable when no rule applies and lists every rule', () => {
@@ -68,14 +72,16 @@ describe('determination', () => {
       unconfirmed: ['device_malfunction'],
     });
     expect(decision.trace.find((entry) => entry.ruleId === 'US_803_50_CALENDAR')?.reason).toContain(
-      'outcome = serious_injury',
+      'Outcome: Serious injury.',
     );
     const workday = run([fact('outcome', 'serious_injury')], ['US'], {
       unconfirmed: ['remedial_action_required'],
     });
     const entry = workday.trace.find((item) => item.ruleId === 'US_803_53_WORKDAY');
     expect(entry?.applies).toBe(false);
-    expect(entry?.reason).toContain('remedial_action_required is unconfirmed');
+    expect(entry?.reason).toContain(
+      'Remedial action required: not confirmed yet, so it does not count.',
+    );
   });
 
   it('runs only the packs for the jurisdictions the record covers', () => {
@@ -101,7 +107,7 @@ describe('determination', () => {
     expect(decision.clocks.map((clock) => clock.ruleId)).toEqual(['US_803_50_CALENDAR']);
     const entry = decision.trace.find((item) => item.ruleId === 'US_803_56_SUPPLEMENTAL');
     expect(entry?.applies).toBe(false);
-    expect(entry?.reason).toContain('no new-information date');
+    expect(entry?.reason).toBe('No date for new information is recorded.');
   });
 
   it('adds the 10 work-day correction or removal clock when both facts hold', () => {
@@ -138,6 +144,33 @@ describe('determination', () => {
     );
     const conservative = decision.trace.find((entry) => entry.ruleId === 'US_803_53_WORKDAY');
     expect(conservative?.applies).toBe(false);
-    expect(conservative?.reason).toContain('conservative intake deadline was superseded');
+    expect(conservative?.reason).toBe(
+      'Remedial action required: not recorded. The provisional deadline from this rule was superseded because the confirmed facts support a longer window.',
+    );
+  });
+
+  it('writes every trace reason in plain sentences, with no code names or doubled full stops', () => {
+    const cases = [
+      run([]),
+      run([fact('outcome', 'no_harm'), fact('device_malfunction', false)]),
+      run([fact('outcome', 'serious_injury'), fact('serious_public_health_threat', true)]),
+      run([fact('outcome', 'death'), fact('remedial_action_required', true)]),
+      run([], ['US', 'EU'], {
+        unconfirmed: ['outcome', 'device_malfunction', 'remedial_action_required', 'correction_or_removal_planned'],
+      }),
+    ];
+    for (const { reason } of cases.flatMap((decision) => decision.trace)) {
+      expect(reason).toMatch(/^[A-Z].*\.$/);
+      expect(reason).not.toMatch(/_|=|\.\.|;/);
+    }
+  });
+
+  it('names unconfirmed facts the reason did not already mention', () => {
+    const decision = run([], ['US'], {
+      unconfirmed: ['remedial_action_required', 'correction_or_removal_planned'],
+    });
+    expect(decision.trace.find((entry) => entry.ruleId === 'US_806_10_WORKDAY')?.reason).toBe(
+      'Remedial action required: not confirmed yet, so it does not count. Also not confirmed: Correction or removal planned.',
+    );
   });
 });

@@ -5,6 +5,7 @@
  */
 
 import { makeClock } from './clocks';
+import { factLabel, valueText } from './labels';
 import { rulesFor } from './packs';
 import type {
   Clock,
@@ -43,8 +44,6 @@ const factMapOf = (facts: readonly ConfirmedFact[]): FactMap => {
   return map;
 };
 
-const show = (value: FactValue): string => (typeof value === 'boolean' ? String(value) : value);
-
 const factsOf = (predicate: Predicate): FactKey[] => {
   switch (predicate.kind) {
     case 'always':
@@ -58,8 +57,8 @@ const factsOf = (predicate: Predicate): FactKey[] => {
 };
 
 /**
- * Evaluates a predicate and explains the result. The reason names the fact that
- * decided it, or names unconfirmed facts that were treated as absent.
+ * Evaluates a predicate and explains the result in full sentences. The reason names the
+ * fact that decided it, or names unconfirmed facts that were treated as absent.
  */
 export const evaluatePredicate = (
   predicate: Predicate,
@@ -67,14 +66,14 @@ export const evaluatePredicate = (
   unconfirmed: readonly FactKey[] = [],
 ): { applies: boolean; reason: string } => {
   const ask = (fact: FactKey): { known: boolean; value?: FactValue; note: string } => {
-    if (facts.has(fact)) return { known: true, value: facts.get(fact), note: `${fact} = ${show(facts.get(fact) as FactValue)}` };
-    if (unconfirmed.includes(fact)) return { known: false, note: `${fact} is unconfirmed, treated as absent` };
-    return { known: false, note: `${fact} is not recorded` };
+    if (facts.has(fact)) return { known: true, value: facts.get(fact), note: `${factLabel(fact)}: ${valueText(facts.get(fact))}.` };
+    if (unconfirmed.includes(fact)) return { known: false, note: `${factLabel(fact)}: not confirmed yet, so it does not count.` };
+    return { known: false, note: `${factLabel(fact)}: not recorded.` };
   };
 
   switch (predicate.kind) {
     case 'always':
-      return { applies: true, reason: 'always applies' };
+      return { applies: true, reason: 'Always applies.' };
     case 'fact': {
       const lookup = ask(predicate.fact);
       return { applies: lookup.known && lookup.value === predicate.equals, reason: lookup.note };
@@ -89,7 +88,7 @@ export const evaluatePredicate = (
       const failed = results.find((result) => !result.applies);
       return {
         applies: failed === undefined,
-        reason: failed ? failed.reason : results.map((result) => result.reason).join(', '),
+        reason: failed ? failed.reason : results.map((result) => result.reason).join(' '),
       };
     }
     case 'any': {
@@ -99,15 +98,19 @@ export const evaluatePredicate = (
         applies: met !== undefined,
         reason: met
           ? met.reason
-          : results.map((result) => result.reason).join('; '),
+          : results.map((result) => result.reason).join(' '),
       };
     }
   }
 };
 
-const relevantFactsText = (predicate: Predicate, unconfirmed: readonly FactKey[]): string => {
-  const missing = factsOf(predicate).filter((fact) => unconfirmed.includes(fact));
-  return missing.length > 0 ? ` Unconfirmed: ${missing.join(', ')}.` : '';
+/** Unconfirmed facts the rule depends on that the reason has not already named. */
+const alsoUnconfirmedText = (predicate: Predicate, unconfirmed: readonly FactKey[], reason: string): string => {
+  const missing = factsOf(predicate)
+    .filter((fact) => unconfirmed.includes(fact))
+    .map(factLabel)
+    .filter((label) => !reason.includes(`${label}:`));
+  return missing.length > 0 ? ` Also not confirmed: ${missing.join(', ')}.` : '';
 };
 
 /**
@@ -132,7 +135,7 @@ export const evaluateDecision = (input: DecisionInput): Decision => {
           jurisdiction: rule.jurisdiction,
           citation: rule.citation,
           applies: false,
-          reason: 'no new-information date recorded for this complaint',
+          reason: 'No date for new information is recorded.',
         });
         continue;
       }
@@ -145,7 +148,7 @@ export const evaluateDecision = (input: DecisionInput): Decision => {
         applies: evaluation.applies,
         reason: evaluation.applies
           ? evaluation.reason
-          : `${evaluation.reason}.${relevantFactsText(rule.appliesWhen, unconfirmed)}`.replace('..', '.'),
+          : `${evaluation.reason}${alsoUnconfirmedText(rule.appliesWhen, unconfirmed, evaluation.reason)}`,
       });
 
       if (evaluation.applies) candidates.push(makeClock(rule, basisDate, 'confirmed'));
@@ -172,7 +175,7 @@ export const evaluateDecision = (input: DecisionInput): Decision => {
     if (wonIds.has(clock.id)) continue;
     const entry = trace.find((item) => item.ruleId === clock.ruleId);
     if (entry) {
-      entry.reason = `${entry.reason}. Superseded by an earlier deadline in the same category`;
+      entry.reason = `${entry.reason} Superseded by an earlier deadline for the same report.`;
     }
   }
 
@@ -187,7 +190,7 @@ export const evaluateDecision = (input: DecisionInput): Decision => {
       if (won) continue;
       const entry = trace.find((item) => item.ruleId === conservative.id);
       if (entry && !entry.applies) {
-        entry.reason = `${entry.reason}. The conservative intake deadline was superseded by a longer window confirmed by the facts`;
+        entry.reason = `${entry.reason} The provisional deadline from this rule was superseded because the confirmed facts support a longer window.`;
       }
     }
   }

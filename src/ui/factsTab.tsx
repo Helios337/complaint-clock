@@ -11,6 +11,7 @@ import { Box, Button, EmptyState, Inline, Lozenge, Stack, Text } from '@forge/re
 import type { ApiError } from '../services';
 import type { FactSuggestion } from '../engine/types';
 import { missingRequiredFacts } from '../engine/facts';
+import { ruleLabel } from '../engine/packs';
 import { ActorLine } from './actor';
 import { call } from './api';
 import { factLabel, valueText } from './format';
@@ -158,11 +159,11 @@ export const FactsTab = ({ view, demo, onChanged }: TabProps): React.JSX.Element
                         {entry.applies ? 'Applies' : 'Does not apply'}
                       </Lozenge>
                       <Text as="span" size="small" weight="medium">
-                        {entry.ruleId}
+                        {ruleLabel(entry.ruleId)}
                       </Text>
                       <InlineHint>{entry.citation}</InlineHint>
                     </Inline>
-                    <Text size="small">{entry.reason}</Text>
+                    <Text as="span" size="small">{entry.reason}</Text>
                   </Stack>
                 ))
               : null}

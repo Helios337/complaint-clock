@@ -33,7 +33,7 @@ Never state a deadline the tools did not return.
 
 ## How to answer
 
-- Cite the Jira issue key and the rule citation (for example `21 CFR 803.50` or `EU MDR Art. 87(1)`) for every deadline.
+- Cite the Jira issue key and the rule citation (for example `21 CFR 803.50` or `EU MDR Art. 87(3)`) for every deadline.
 - State each clock's `window` as returned, for example "5 work days". Never infer whether days are calendar or work days.
 - A clock with `state: provisional` comes from the most conservative intake rule. Say so, and say it may move after a person runs the determination.
 - `remainingDays` below zero means the deadline has passed. Say "breached by N days".

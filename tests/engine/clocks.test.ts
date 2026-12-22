@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dueDateFor, makeClock } from '../../src/engine/clocks';
-import { conservativeRule, ruleById } from '../../src/engine/packs';
+import { conservativeRule, ruleById, ruleLabel, rulesFor } from '../../src/engine/packs';
 import { usFdaRules } from '../../src/engine/packs/usFda';
 import { euMdrRules } from '../../src/engine/packs/euMdr';
 
@@ -64,12 +64,26 @@ describe('clocks', () => {
       dueDate: '2026-03-17',
       totalDays: 15,
       state: 'provisional',
-      citation: 'Art. 87(1)',
+      citation: 'Art. 87(3)',
     });
   });
 });
 
 describe('rule packs', () => {
+  it('cites the paragraph of EU MDR Article 87 that sets each deadline', () => {
+    // Regulation (EU) 2017/745, Article 87: (3) 15 days, (4) 2 days, (5) 10 days.
+    expect(Object.fromEntries(rulesFor('EU').map((rule) => [rule.days, rule.citation]))).toEqual({
+      2: 'Art. 87(4)',
+      10: 'Art. 87(5)',
+      15: 'Art. 87(3)',
+    });
+  });
+
+  it('names a rule by its label and falls back to the id', () => {
+    expect(ruleLabel('US_803_50_CALENDAR')).toBe('30-day report, death, serious injury or device malfunction');
+    expect(ruleLabel('RETIRED_RULE')).toBe('RETIRED_RULE');
+  });
+
   it('keeps the frozen rule ids from docs/SPEC.md §4.6', () => {
     expect(usFdaRules.map((rule) => rule.id)).toEqual([
       'US_803_53_WORKDAY',

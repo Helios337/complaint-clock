@@ -43,7 +43,7 @@ Hourly scheduled trigger    ─┘                      │
 | `src/services` | every operation behind the panel, the board, the scheduled job and the Rovo actions, one module per concern: `access`, `complaint` (record lifecycle), `readModels`, `board`, `escalation`, `rovo` |
 | `src/ui` | UI Kit panel and board, one entry file each |
 | `src/fixtures` | the twelve synthetic complaints, derived from the same engine |
-| `tests` | 184 Vitest tests, including the golden cases in `docs/SPEC.md` §11 and the access rule |
+| `tests` | 188 Vitest tests, including the golden cases in `docs/SPEC.md` §11 and the access rule |
 | `skills` | the open `SKILL.md` for third-party agents using the MCP tools |
 
 ## Modules used
@@ -74,7 +74,7 @@ One KVS record per issue (`complaint:<issueKey>`) and a paged hash-chained audit
 
 ```bash
 npm install
-npm test            # 184 tests
+npm test            # 188 tests
 npm run typecheck
 npm run lint        # forge lint
 forge register      # first time only: creates your own app ID in manifest.yml

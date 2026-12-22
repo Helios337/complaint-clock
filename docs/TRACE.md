@@ -80,7 +80,7 @@ The SPEC is `docs/SPEC.md`. Update this table at the end of every milestone.
 
 ### M1 notes
 
-- SPEC §4.4 gained two facts the rule packs need but the table was missing: `correction_or_removal_planned` (21 CFR 806.10) and `unanticipated_serious_deterioration` (EU Art. 87(2)). The SPEC was updated rather than bending the rules.
+- SPEC §4.4 gained two facts the rule packs need but the table was missing: `correction_or_removal_planned` (21 CFR 806.10) and `unanticipated_serious_deterioration` (EU Art. 87(5)). The SPEC was updated rather than bending the rules.
 - `Rule.appliesWhen` is declarative predicate data. Evaluation lands in `src/engine/decision.ts` at M3 with T-01..T-04.
 - `addWorkdays` needs holidays for the years a window spans, so `holidaysAround` builds year-1 to year+2 to cover the New Year 2028 observed on 2027-12-31 case.
 - A test transcription error caught the Thanksgiving 2028 date: the 4th Thursday is 2028-11-23, not 2028-11-25.
@@ -247,7 +247,7 @@ The SPEC is `docs/SPEC.md`. Update this table at the end of every milestone.
 
 ## M12 - Rovo agent and live record checked on sites with a first-time install
 
-`npm test`: 184 tests, 16 files, all passing. `npm run typecheck` and `forge lint` clean.
+`npm test`: 188 tests, 16 files, all passing. `npm run typecheck` and `forge lint` clean.
 
 | Req | Code | Tests | Status |
 |---|---|---|---|
@@ -270,3 +270,5 @@ The SPEC is `docs/SPEC.md`. Update this table at the end of every milestone.
 - Found in rehearsal and fixed: outcomes showed as `serious_injury`, and escalation comments said "1 days overdue". Both are live.
 - Awareness nuance recorded in SPEC section 3, README and JUDGES: 21 CFR 803.3 defines awareness more narrowly for 5-work-day remedial-action reports than for 30-day reports.
 - Found by the owner on the live board and fixed: the "Showing" date sat 6px below its buttons. UI Kit adds a 12px top margin to a paragraph that is not first in its row. Text that follows something in a row is now a span (`InlineHint` in `src/ui/feedback.tsx`). Measured live: all items in the row share one centre line.
+- Found before recording and fixed: the rule trace showed code names such as `remedial_action_required` and rule ids, with a doubled full stop. Reasons are now full sentences and rules are named by their label. Pinned by a test over every trace line.
+- Found by reading the rule trace against EUR-Lex and fixed: all three EU MDR citations named the wrong paragraph. Regulation (EU) 2017/745 sets 15 days in Article 87(3), 2 days in 87(4) and 10 days in 87(5). The deadlines themselves were right. SPEC section 4.6 carried the same mistake and was corrected. Records whose determination ran before this fix keep the old text until it is run again.

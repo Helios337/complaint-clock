@@ -168,9 +168,9 @@ Rule {
 
 | Rule id | Days | Day type | Applies when | Citation |
 |---|---|---|---|---|
-| `EU_87_2DAY` | 2 | calendar | `serious_public_health_threat = true` | Art. 87(3) |
-| `EU_87_10DAY` | 10 | calendar | `outcome = death` or unanticipated serious deterioration | Art. 87(2) |
-| `EU_87_15DAY` | 15 | calendar | `outcome` is `serious_injury` or `device_malfunction` | Art. 87(1) |
+| `EU_87_2DAY` | 2 | calendar | `serious_public_health_threat = true` | Art. 87(4) |
+| `EU_87_10DAY` | 10 | calendar | `outcome = death` or unanticipated serious deterioration | Art. 87(5) |
+| `EU_87_15DAY` | 15 | calendar | `outcome` is `serious_injury` or `device_malfunction` | Art. 87(3) |
 
 **Most conservative rule** for provisional clocks: `US_803_53_WORKDAY` (5 work days) for US, `EU_87_2DAY` (2 days) for EU.
 
