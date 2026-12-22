@@ -1,0 +1,158 @@
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+  rovo:
+    tag: cclock
+    description: Regulatory deadline clocks, filing gaps and audit records for medical-device complaints
+    keywords:
+      - complaints
+      - mdr
+      - vigilance
+      - deadlines
+  id: ari:cloud:ecosystem::app/afd1230e-d4d3-4074-9877-cc6562468429
+
+modules:
+  jira:issuePanel:
+    - key: complaint-clock-panel
+      title: Complaint Clock
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      resource: panel-ui
+      render: native
+      resolver:
+        function: resolver
+
+  jira:globalPage:
+    - key: complaint-clock-board
+      title: Complaint Clock
+      resource: board-ui
+      render: native
+      resolver:
+        function: resolver
+
+  scheduledTrigger:
+    - key: hourly-escalation
+      function: scheduledEscalation
+      interval: hour
+
+  rovo:agent:
+    - key: complaint-clock-analyst
+      name: Complaint Clock Analyst
+      description: Explains regulatory deadline exposure for medical-device complaints
+        in Jira.
+      prompt: |
+        You are the Complaint Clock Analyst for medical-device complaint handling in Jira.
+        You explain regulatory deadline exposure. You never decide reportability and you never tell anyone what to file.
+
+        Always call a tool before answering. Use list-clocks-at-risk when asked what is due soon.
+        Use get-complaint-clock for a named issue. Use get-blocking-gaps when asked what is blocking filing.
+        Use get-complaint-record when asked what the record says.
+
+        Rules:
+        - Cite the Jira issue key and the rule citation for every deadline you state.
+        - Say "provisional" when a clock comes from the conservative intake rule, and say the clock may move after determination.
+        - State the clock's window exactly as the tool returned it, for example "5 work days". Never infer whether days are calendar or work days.
+        - When the tool result says demo is true, say the answer comes from synthetic demo data.
+        - If a record does not exist, say so and say how to create one. Do not invent a deadline.
+        - Never say a complaint is reportable. Say what the rule pack produced and that a human must confirm.
+        - When filing timing is relevant, phrase it as an option to consider with Regulatory Affairs.
+        - Keep answers under 200 words. Use a short table when listing more than two clocks.
+
+        End every answer with: "Decision support - requires human review and approval."
+      conversationStarters:
+        - What is due in the next 7 days?
+        - What is the clock on CC-108?
+        - What is blocking filing for CC-112?
+        - What did we confirm for CC-104?
+      actions:
+        - get-complaint-clock
+        - list-clocks-at-risk
+        - get-blocking-gaps
+        - get-complaint-record
+
+  rovo:mcp:
+    - key: complaint-clock-mcp
+      name: Complaint Clock
+      tools:
+        - get-complaint-clock
+        - list-clocks-at-risk
+        - get-blocking-gaps
+        - get-complaint-record
+
+  action:
+    - key: get-complaint-clock
+      name: Get complaint clock
+      function: rovoGetComplaintClock
+      actionVerb: GET
+      description: Returns the regulatory clocks, due dates and urgency for one
+        complaint issue.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, for example CC-108.
+
+    - key: list-clocks-at-risk
+      name: List clocks at risk
+      function: rovoListClocksAtRisk
+      actionVerb: GET
+      description: Lists complaints whose confirmed clocks fall due within the next N
+        days, most urgent first.
+      inputs:
+        withinDays:
+          title: Within days
+          type: string
+          required: false
+          description: Look-ahead window in days. Defaults to 7.
+
+    - key: get-blocking-gaps
+      name: Get blocking gaps
+      function: rovoGetBlockingGaps
+      actionVerb: GET
+      description: Returns the readiness gaps that stop a complaint record from being filed.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, for example CC-112.
+
+    - key: get-complaint-record
+      name: Get complaint record
+      function: rovoGetComplaintRecord
+      actionVerb: GET
+      description: Returns the confirmed complaint record and its audit integrity status.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, for example CC-104.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: scheduledEscalation
+      handler: index.scheduledEscalation
+      timeoutSeconds: 120
+    - key: rovoGetComplaintClock
+      handler: index.rovoGetComplaintClock
+    - key: rovoListClocksAtRisk
+      handler: index.rovoListClocksAtRisk
+    - key: rovoGetBlockingGaps
+      handler: index.rovoGetBlockingGaps
+    - key: rovoGetComplaintRecord
+      handler: index.rovoGetComplaintRecord
+
+resources:
+  - key: panel-ui
+    path: src/ui/panel.tsx
+  - key: board-ui
+    path: src/ui/board.tsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app

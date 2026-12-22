@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.forge/
+.DS_Store
+*.log
+*.tsbuildinfo
+.env
+.env.*
