@@ -3,8 +3,7 @@ import { addCalendarDays } from '../../src/engine/dates';
 import {
   ESCALATION_LABELS,
   markEscalated,
-  planEscalations,
-} from '../../src/engine/escalation';
+  planEscalations, escalationComment } from '../../src/engine/escalation';
 import { demoRecords } from '../../src/fixtures/demo';
 
 const AS_OF = '2026-06-17';
@@ -86,5 +85,26 @@ describe('escalation planning (REQ-012)', () => {
       critical: 'cc-critical',
       breached: 'cc-breached',
     });
+  });
+});
+
+describe('escalation comment wording', () => {
+  const comment = (remainingDays: number): string =>
+    escalationComment({
+      issueKey: 'CC-1',
+      clockId: 'US:US_803_53_WORKDAY',
+      ruleLabel: '5-day report',
+      dueDate: '2026-12-21',
+      remainingDays,
+      level: remainingDays < 0 ? 'breached' : 'critical',
+      label: 'cc-breached',
+    });
+
+  it('counts one day in the singular and more in the plural', () => {
+    expect(comment(-1)).toContain('- 1 day overdue (');
+    expect(comment(-2)).toContain('- 2 days overdue (');
+    expect(comment(1)).toContain('- 1 day left (');
+    expect(comment(2)).toContain('- 2 days left (');
+    expect(comment(0)).toContain('- due today (');
   });
 });

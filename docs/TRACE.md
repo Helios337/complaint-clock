@@ -247,7 +247,7 @@ The SPEC is `docs/SPEC.md`. Update this table at the end of every milestone.
 
 ## M12 - Rovo agent and live record checked on sites with a first-time install
 
-`npm test`: 183 tests, 16 files, all passing. `npm run typecheck` and `forge lint` clean.
+`npm test`: 184 tests, 16 files, all passing. `npm run typecheck` and `forge lint` clean.
 
 | Req | Code | Tests | Status |
 |---|---|---|---|
@@ -266,3 +266,7 @@ The SPEC is `docs/SPEC.md`. Update this table at the end of every milestone.
 - Found live and fixed: the Awareness tab said "No earlier evidence found" before any scan had run, and showed raw account ids.
 - Not checked live: a second user without browse permission. That case is covered by the service tests only.
 - Judges' install link generated for production (sharing with anyone, Jira only) and used end to end on a site with no other install of the app.
+- Full live path rehearsed on production on a real issue: start, suggest and confirm facts, determination with trace, scan, awareness change (30 days left to 5 days overdue), escalation comment and `cc-breached` label, a second escalation run that posts nothing, and audit verification.
+- Found in rehearsal and fixed: outcomes showed as `serious_injury`, and escalation comments said "1 days overdue". The first fix is live. The second is in this repository but not yet in the production app.
+- Awareness nuance recorded in SPEC section 3, README and JUDGES: 21 CFR 803.3 defines awareness more narrowly for 5-work-day remedial-action reports than for 30-day reports.
+

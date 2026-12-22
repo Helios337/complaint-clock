@@ -44,7 +44,9 @@ describe('labels', () => {
   it('reads booleans as yes and no', () => {
     expect(valueText(true)).toBe('Yes');
     expect(valueText(false)).toBe('No');
-    expect(valueText('serious_injury')).toBe('serious_injury');
+    expect(valueText('serious_injury')).toBe('Serious injury');
+    expect(valueText('no_harm')).toBe('No harm');
+    expect(valueText('LOT-2026-0601')).toBe('LOT-2026-0601');
   });
 
   it('says provisional or confirmed, never a bare state', () => {

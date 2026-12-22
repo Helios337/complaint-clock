@@ -21,9 +21,18 @@ export const FACT_LABEL: Record<string, string> = {
 
 export const factLabel = (fact: string): string => FACT_LABEL[fact] ?? fact;
 
+/** Outcome codes in words. Free-text values such as a lot number are not in the map and stay as typed. */
+const OUTCOME_TEXT: Record<string, string> = {
+  death: 'Death',
+  serious_injury: 'Serious injury',
+  malfunction: 'Malfunction',
+  no_harm: 'No harm',
+};
+
 export const valueText = (value: unknown): string => {
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  return String(value);
+  const text = String(value);
+  return OUTCOME_TEXT[text] ?? text;
 };
 
 export const remainingText = (days: number): string => {

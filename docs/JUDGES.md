@@ -55,6 +55,7 @@ The tools run with the signed-in user's Jira permissions, the same as the panel.
 ## Known limitations
 
 - The rule packs cover 21 CFR 803 and 806 and EU MDR Article 87 only.
+- The app keeps one awareness date per complaint and applies it to every rule. 21 CFR 803.3 counts any employee's awareness for 30-day reports, but for 5-work-day remedial-action reports it counts awareness by supervisors and by people who handle adverse-event reports. For that rule the app can therefore show an earlier deadline than the regulation requires, so Regulatory Affairs should confirm which date applies.
 - Reportability stays a human decision: the app shows what the rules produced and never files anything.
 - Escalation comments and labels appear on real complaint records only; the demo complaints are not issues on your site.
 - The scheduled job runs hourly and starts about five minutes after install.

@@ -36,6 +36,7 @@ The app never submits anything to a regulator.
 ## 3. Terminology
 
 - **Awareness date** - the date any employee first received information that a device may have caused or contributed to a death or serious injury, or a malfunction that would be likely to cause one. Regulation runs the clock from this date, not from the date the complaint record was created.
+  The app keeps one awareness date per complaint and applies it to every rule. 21 CFR 803.3 counts any employee's awareness for 30-day reports, but for 5-work-day remedial-action reports it counts awareness by supervisors and by people who handle adverse-event reports. For that rule the app can therefore show an earlier deadline than the regulation requires, so Regulatory Affairs should confirm which date applies.
 - **Claimed awareness** - the date a human typed into the record. May be later than the real awareness date.
 - **Evidence date** - a date found in the issue or its comments that suggests earlier awareness.
 - **Provisional determination** - the most conservative rule applied at intake, before facts are confirmed.

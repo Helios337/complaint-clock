@@ -43,7 +43,7 @@ Hourly scheduled trigger    ─┘                      │
 | `src/services` | every operation behind the panel, the board, the scheduled job and the Rovo actions, one module per concern: `access`, `complaint` (record lifecycle), `readModels`, `board`, `escalation`, `rovo` |
 | `src/ui` | UI Kit panel and board, one entry file each |
 | `src/fixtures` | the twelve synthetic complaints, derived from the same engine |
-| `tests` | 183 Vitest tests, including the golden cases in `docs/SPEC.md` §11 and the access rule |
+| `tests` | 184 Vitest tests, including the golden cases in `docs/SPEC.md` §11 and the access rule |
 | `skills` | the open `SKILL.md` for third-party agents using the MCP tools |
 
 ## Modules used
@@ -74,7 +74,7 @@ One KVS record per issue (`complaint:<issueKey>`) and a paged hash-chained audit
 
 ```bash
 npm install
-npm test            # 183 tests
+npm test            # 184 tests
 npm run typecheck
 npm run lint        # forge lint
 forge register      # first time only: creates your own app ID in manifest.yml
@@ -86,6 +86,7 @@ forge install --upgrade -s <your-site>.atlassian.net -p Jira -e development
 
 - Decision support only. Not validated for GxP or 21 CFR Part 11, and not a substitute for Regulatory Affairs judgement.
 - Rule packs cover 21 CFR 803 and 806, and EU MDR Article 87. Other jurisdictions are not modelled.
+- The app keeps one awareness date per complaint and applies it to every rule. 21 CFR 803.3 counts any employee's awareness for 30-day reports, but for 5-work-day remedial-action reports it counts awareness by supervisors and by people who handle adverse-event reports. For that rule the app can therefore show an earlier deadline than the regulation requires, so Regulatory Affairs should confirm which date applies.
 - No submission to FDA ESG or EUDAMED. The record can be copied as Markdown or posted as a comment.
 - The rule extractor is deliberately conservative: labelled phrasing only, and a doctor's letter scanned as text may need facts confirmed by hand.
 - The Rovo agent needs a paid plan with Rovo; the panel and the board work without it.

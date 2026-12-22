@@ -74,12 +74,9 @@ export interface EscalationAction {
 const escalating = (urgency: Urgency): urgency is Exclude<Urgency, 'on-track'> => urgency !== 'on-track';
 
 export const escalationComment = (action: Omit<EscalationAction, 'comment' | 'removeLabel' | 'previous'>): string => {
-  const when =
-    action.remainingDays < 0
-      ? `${Math.abs(action.remainingDays)} days overdue`
-      : action.remainingDays === 0
-        ? 'due today'
-        : `${action.remainingDays} days left`;
+  const count = Math.abs(action.remainingDays);
+  const days = `${count} ${count === 1 ? 'day' : 'days'}`;
+  const when = action.remainingDays < 0 ? `${days} overdue` : action.remainingDays === 0 ? 'due today' : `${days} left`;
   return [
     `Complaint Clock: the ${action.ruleLabel} clock on ${action.issueKey} is now ${action.level} - ${when} (due ${action.dueDate}).`,
     'Decision support - requires human review and approval.',
