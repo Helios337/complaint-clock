@@ -26,7 +26,7 @@ import { call, asOfFromOffset, todayIso } from './api';
 import { AsOfControl } from './asOf';
 import { SafetyFooter } from './safety';
 import { UrgencyLozenge } from './urgency';
-import { Loading, ErrorBanner, Hint } from './feedback';
+import { Loading, ErrorBanner, Hint, InlineHint } from './feedback';
 import { remainingText } from './format';
 import { IntakeForm } from './intake';
 import { demoPanelRecord } from './demoData';
@@ -144,9 +144,7 @@ const Panel = (): React.JSX.Element => {
           <Text weight="medium">{view.issueKey}</Text>
           <UrgencyLozenge urgency={view.worstUrgency} isBold />
           {next ? (
-            <Text size="small" color="color.text.subtlest">
-              {`${next.ruleLabel}: ${remainingText(next.remainingDays)}`}
-            </Text>
+            <InlineHint>{`${next.ruleLabel}: ${remainingText(next.remainingDays)}`}</InlineHint>
           ) : null}
         </Inline>
         <Text size="small">

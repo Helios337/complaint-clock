@@ -15,7 +15,7 @@ export const AsOfControl = ({
   onChange: (offset: number) => void;
 }): React.JSX.Element => (
   <Inline space="space.100" alignBlock="center" shouldWrap>
-    <Text weight="medium" size="small">
+    <Text weight="medium">
       Simulate date
     </Text>
     {AS_OF_STEPS.map((step) => (
@@ -28,8 +28,9 @@ export const AsOfControl = ({
         {step === 0 ? 'Today' : `+${step} days`}
       </Button>
     ))}
-    <Text size="small" color="color.text.subtlest">
-      Showing {asOfFromOffset(offset)}
+    {/* A span: see InlineHint in feedback.tsx. Medium size, to match the buttons beside it. */}
+    <Text as="span" color="color.text.subtle">
+      {`Showing ${asOfFromOffset(offset)}`}
     </Text>
   </Inline>
 );

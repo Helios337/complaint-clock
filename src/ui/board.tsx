@@ -24,7 +24,7 @@ import { call, asOfFromOffset } from './api';
 import { AsOfControl } from './asOf';
 import { SafetyFooter } from './safety';
 import { UrgencyLozenge, urgencyLabel } from './urgency';
-import { ErrorBanner, Hint } from './feedback';
+import { ErrorBanner, Hint, InlineHint } from './feedback';
 import { remainingText } from './format';
 
 interface BoardData {
@@ -115,9 +115,7 @@ const BoardTable = ({ complaints }: { complaints: ComplaintView[] }): React.JSX.
           content: (
             <Stack space="space.050">
               <Text weight="medium">{view.issueKey}</Text>
-              <Text size="small" color="color.text.subtlest">
-                {failureModeOf(view)}
-              </Text>
+              <InlineHint>{failureModeOf(view)}</InlineHint>
             </Stack>
           ),
         },

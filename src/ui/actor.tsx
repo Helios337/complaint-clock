@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { Inline, User } from '@forge/react';
-import { Hint } from './feedback';
+import { Hint, InlineHint } from './feedback';
 import { isAccountId } from './format';
 
 export const ActorLine = ({ actor, before = '', after = '' }: { actor: string; before?: string; after?: string }): React.JSX.Element =>
@@ -13,7 +13,7 @@ export const ActorLine = ({ actor, before = '', after = '' }: { actor: string; b
     <Inline space="space.050" alignBlock="center" shouldWrap>
       {before ? <Hint>{before}</Hint> : null}
       <User accountId={actor} />
-      {after ? <Hint>{after}</Hint> : null}
+      {after ? <InlineHint>{after}</InlineHint> : null}
     </Inline>
   ) : (
     <Hint>{[before, actor, after].filter(Boolean).join(' ')}</Hint>

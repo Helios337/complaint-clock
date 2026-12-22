@@ -21,7 +21,7 @@ import type { ApiError } from '../services';
 import type { ClockView } from '../engine/view';
 import { call, todayIso } from './api';
 import { clockStateText, progressText, remainingText } from './format';
-import { ErrorBanner, Hint } from './feedback';
+import { ErrorBanner, Hint, InlineHint } from './feedback';
 import { UrgencyLozenge } from './urgency';
 import type { TabProps } from './tabProps';
 
@@ -143,9 +143,9 @@ const NewInformation = ({ view, onChanged }: TabProps): React.JSX.Element => {
         <Button spacing="compact" onClick={() => setOpen(!open)}>
           New information arrived
         </Button>
-        <Hint>
+        <InlineHint>
           New findings can start a supplemental 30 day clock from the date you learned them.
-        </Hint>
+        </InlineHint>
       </Inline>
       {saved ? (
         <Text size="small" weight="medium">

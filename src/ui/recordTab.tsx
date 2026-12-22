@@ -13,7 +13,7 @@ import type { AuditEvent } from '../engine/audit';
 import { ActorLine } from './actor';
 import { call } from './api';
 import { factLabel, valueText } from './format';
-import { ErrorBanner, Hint } from './feedback';
+import { ErrorBanner, Hint, InlineHint } from './feedback';
 import type { TabProps } from './tabProps';
 
 const ROWS: readonly { label: string; value: (view: TabProps['view']) => string }[] = [
@@ -97,7 +97,7 @@ export const RecordTab = ({ view, asOf }: TabProps): React.JSX.Element => {
               <Text size="small" weight="medium">
                 {`${row.label}: `}
               </Text>
-              <Text size="small">{row.value(view)}</Text>
+              <Text as="span" size="small">{row.value(view)}</Text>
             </Inline>
           ))}
         </Stack>
@@ -131,7 +131,7 @@ export const RecordTab = ({ view, asOf }: TabProps): React.JSX.Element => {
             <Lozenge appearance={verified.valid ? 'success' : 'danger'}>
               {verified.valid ? 'Chain verified' : `Broken at event ${verified.brokenAt ?? 0}`}
             </Lozenge>
-            <Hint>{`${verified.checked} events checked`}</Hint>
+            <InlineHint>{`${verified.checked} events checked`}</InlineHint>
           </Inline>
         ) : null}
         {events === null ? (

@@ -11,7 +11,7 @@ import { Box, Button, Checkbox, Inline, Lozenge, Stack, Text, Textfield } from '
 import type { ApiError } from '../services';
 import { gapDetail } from '../engine/readiness';
 import { call } from './api';
-import { ErrorBanner, Hint } from './feedback';
+import { ErrorBanner, Hint, InlineHint } from './feedback';
 import type { TabProps } from './tabProps';
 
 export const ReadinessTab = ({ view, demo, onChanged }: TabProps): React.JSX.Element => {
@@ -52,7 +52,7 @@ export const ReadinessTab = ({ view, demo, onChanged }: TabProps): React.JSX.Ele
                 label={item.label}
                 onChange={(event) => void update({ items: [{ id: item.id, done: Boolean(event.target.checked) }] })}
               />
-              {item.done ? null : <Hint>{detail.why}</Hint>}
+              {item.done ? null : <InlineHint>{detail.why}</InlineHint>}
             </Inline>
           );
         })}

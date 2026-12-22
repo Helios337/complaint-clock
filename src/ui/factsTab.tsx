@@ -14,7 +14,7 @@ import { missingRequiredFacts } from '../engine/facts';
 import { ActorLine } from './actor';
 import { call } from './api';
 import { factLabel, valueText } from './format';
-import { ErrorBanner, Hint } from './feedback';
+import { ErrorBanner, Hint, InlineHint } from './feedback';
 import { UrgencyLozenge } from './urgency';
 import type { TabProps } from './tabProps';
 
@@ -121,7 +121,7 @@ export const FactsTab = ({ view, demo, onChanged }: TabProps): React.JSX.Element
         >
           Run determination
         </Button>
-        {missing.length > 0 ? <Hint>{`Still needed: ${missing.map(factLabel).join(', ')}`}</Hint> : null}
+        {missing.length > 0 ? <InlineHint>{`Still needed: ${missing.map(factLabel).join(', ')}`}</InlineHint> : null}
       </Inline>
 
       {error ? <ErrorBanner error={error} /> : null}
@@ -157,10 +157,10 @@ export const FactsTab = ({ view, demo, onChanged }: TabProps): React.JSX.Element
                       <Lozenge appearance={entry.applies ? 'success' : 'default'}>
                         {entry.applies ? 'Applies' : 'Does not apply'}
                       </Lozenge>
-                      <Text size="small" weight="medium">
+                      <Text as="span" size="small" weight="medium">
                         {entry.ruleId}
                       </Text>
-                      <Hint>{entry.citation}</Hint>
+                      <InlineHint>{entry.citation}</InlineHint>
                     </Inline>
                     <Text size="small">{entry.reason}</Text>
                   </Stack>
