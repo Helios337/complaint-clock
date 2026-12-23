@@ -25,13 +25,14 @@ Decision support only: every date and every determination needs a human to revie
 
 ## Architecture
 
-```text
-Jira issue panel (UI Kit)   ─┐
-Board global page (UI Kit)  ─┤                                            ┌─ Jira REST (src/forge/jira.ts)
-Rovo agent actions (GET)    ─┼─ src/index.ts ─ src/services ─ access ────┼─ Forge KVS (src/forge/store.ts)
-MCP tools (rovo:mcp)        ─┤                      │                     └─ (permission check as the caller)
-Hourly scheduled trigger    ─┘                      │
-                                                    └─ src/engine  (pure TypeScript)
+```mermaid
+flowchart TD
+    ways["Jira issue panel, board, Rovo agent,<br/>MCP tools, hourly trigger"] --> index["src/index.ts"]
+    index --> services["src/services"]
+    services --> access["Permission check as the caller"]
+    access --> jira["Jira REST<br/>src/forge/jira.ts"]
+    access --> store[("Forge KVS<br/>src/forge/store.ts")]
+    services --> engine["src/engine<br/>pure TypeScript, decides the clocks"]
 ```
 
 `src/engine` has no Forge imports and no `Date.now()`: every function that needs "now" takes an `asOf` date string, which is what makes the tests fast and the time travel honest. The engine decides; `src/services` checks access, persists, reads Jira and writes the audit log.
